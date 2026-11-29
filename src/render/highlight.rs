@@ -68,3 +68,78 @@ impl<'a> Fence<'a> {
         Self { language, diff }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use comrak::adapters::SyntaxHighlighterAdapter;
+
+    use super::Highlighter;
+
+    fn render(info: Option<&str>, code: &str) -> String {
+        let highlighter = Highlighter::default();
+        let mut html = String::new();
+        highlighter
+            .write_highlighted(&mut html, info, code)
+            .unwrap();
+        html
+    }
+
+    #[test]
+    fn highlights_known_language_and_escapes_html() {
+        let html = render(Some("Rust"), "let ok = a < b; // check\n");
+
+        assert!(html.starts_with("<span class=\"code-line\">"));
+        assert!(html.ends_with("</span>"));
+        assert!(html.contains("color:light-dark("));
+        assert!(html.contains("font-style:italic;"));
+        assert!(html.contains("&lt;"));
+        assert!(!html.contains("< b"));
+    }
+
+    #[test]
+    fn splits_multiline_tokens_per_line() {
+        let html = render(Some("rust"), "/* one\ntwo */\n");
+        let lines = html
+            .split("<span class=\"code-line\">")
+            .skip(1)
+            .collect::<Vec<_>>();
+
+        assert_eq!(lines.len(), 2);
+        for line in lines {
+            assert_eq!(line.matches("<span ").count(), 1);
+            assert_eq!(line.matches("</span>").count(), 2);
+        }
+    }
+
+    #[test]
+    fn highlights_diff_fence_and_strips_markers() {
+        let html = render(
+            Some("ts,diff"),
+            "-const a = 1;\n+const a = 2;\n@@ -1 +1 @@\n const b = 3;\n",
+        );
+
+        assert!(html.contains("<span class=\"code-line diff diff-del\">"));
+        assert!(html.contains("<span class=\"code-line diff diff-add\">"));
+        assert!(html.contains("<span class=\"code-line diff diff-header\">"));
+        assert!(html.contains("<span class=\"code-line diff\">"));
+        assert!(html.contains("color:light-dark("));
+        assert!(!html.contains(">-const"));
+        assert!(!html.contains(">+const"));
+    }
+
+    #[test]
+    fn strips_crlf_line_endings() {
+        let html = render(Some("rust"), "let x = 1;\r\n// hi\r\n");
+
+        assert!(!html.contains('\r'));
+        assert_eq!(html.matches("<span class=\"code-line\">").count(), 2);
+    }
+
+    #[test]
+    fn falls_back_to_escaped_plain_text_without_grammar() {
+        for info in [None, Some("unknown-lang")] {
+            let html = render(info, "a < b & c\n");
+            assert_eq!(html, "<span class=\"code-line\">a &lt; b &amp; c</span>");
+        }
+    }
+}

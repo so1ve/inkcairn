@@ -1,113 +1,96 @@
-use std::fmt::{self, Write as _};
+use std::fmt;
 
 use comrak::html::escape;
-use syntaxmate::{FontModifiers, RgbColor, Style, Theme, TokenizedDocument, TokenizedLine};
+use limn::theme::{GITHUB_DARK, GITHUB_LIGHT, Theme};
+use limn::{Registry, Token, TokenKind, lang, split_lines, tokenize};
 
 pub struct Highlighter {
-    engine: syntaxmate::Highlighter,
-    light_theme: Theme,
-    dark_theme: Theme,
+    registry: &'static Registry,
+    light_theme: &'static Theme,
+    dark_theme: &'static Theme,
 }
 
 impl Default for Highlighter {
     fn default() -> Self {
         Self {
-            engine: syntaxmate::Highlighter::bundled().unwrap(),
-            light_theme: Theme::bundled("github-light").unwrap(),
-            dark_theme: Theme::bundled("github-dark").unwrap(),
+            registry: lang::all(),
+            light_theme: &GITHUB_LIGHT,
+            dark_theme: &GITHUB_DARK,
         }
     }
 }
 
 impl Highlighter {
-    pub fn highlight(&self, language: Option<&str>, code: &str) -> Option<TokenizedDocument> {
-        let language = language?.to_ascii_lowercase();
-        self.engine.tokenize(&language, code).ok()
+    pub fn highlight(&self, language: Option<&str>, code: &str) -> Option<Vec<Vec<Token>>> {
+        let grammar = self.registry.lookup(language?)?;
+        let tokens = tokenize(code, Some(grammar), Some(self.registry));
+
+        Some(split_lines(code, &tokens))
     }
 
     pub fn write_line(
         &self,
-        output: &mut String,
+        output: &mut dyn fmt::Write,
         source: &str,
-        highlighted: &TokenizedLine,
+        tokens: &[Token],
+        line_end: usize,
     ) -> fmt::Result {
-        let mut cursor = 0;
-        for token in highlighted.tokens() {
-            let range = token.range();
-            let start = range.start.min(source.len());
-            let end = range.end.min(source.len());
-            if start < cursor || end < start {
+        for token in tokens {
+            let start = (token.start as usize).min(line_end);
+            let end = (token.end as usize).min(line_end);
+            if start >= end {
                 continue;
             }
 
-            escape(output, &source[cursor..start])?;
+            let text = &source[start..end];
             let style = InlineStyle {
-                light: self.light_theme.resolve(token.scopes()),
-                dark: self.dark_theme.resolve(token.scopes()),
+                light: self.light_theme.tokens[token.kind.index()].hex,
+                dark: self.dark_theme.tokens[token.kind.index()].hex,
+                italic: token.kind == TokenKind::Comment,
             };
-            write!(output, "<span style=\"{style}\">")?;
-            escape(output, &source[start..end])?;
-            output.push_str("</span>");
-            cursor = end;
-        }
-        escape(output, &source[cursor..])
-    }
-}
 
-struct InlineStyle {
-    light: Style,
-    dark: Style,
-}
+            if style.is_empty() {
+                escape(output, text)?;
+            } else {
+                write!(output, "<span style=\"{style}\">")?;
+                escape(output, text)?;
+                output.write_str("</span>")?;
+            }
+        }
 
-impl fmt::Display for InlineStyle {
-    fn fmt(&self, output: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match (self.light.foreground, self.dark.foreground) {
-            (Some(light), Some(dark)) => {
-                write!(
-                    output,
-                    "color:light-dark({},{});",
-                    CssColor(light),
-                    CssColor(dark)
-                )?;
-            }
-            (Some(color), None) | (None, Some(color)) => {
-                write!(output, "color:{};", CssColor(color))?;
-            }
-            (None, None) => {}
-        }
-        if self.light.modifiers == self.dark.modifiers {
-            write_modifiers(output, self.light.modifiers)?;
-        }
         Ok(())
     }
 }
 
-struct CssColor(RgbColor);
+struct InlineStyle {
+    light: &'static str,
+    dark: &'static str,
+    italic: bool,
+}
 
-impl fmt::Display for CssColor {
-    fn fmt(&self, output: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            output,
-            "#{:02x}{:02x}{:02x}",
-            self.0.red, self.0.green, self.0.blue
-        )
+impl InlineStyle {
+    const fn is_empty(&self) -> bool {
+        self.light.is_empty() && self.dark.is_empty() && !self.italic
     }
 }
 
-fn write_modifiers(output: &mut fmt::Formatter<'_>, modifiers: FontModifiers) -> fmt::Result {
-    if modifiers.contains(FontModifiers::BOLD) {
-        output.write_str("font-weight:bold;")?;
-    }
-    if modifiers.contains(FontModifiers::ITALIC) {
-        output.write_str("font-style:italic;")?;
-    }
-    match (
-        modifiers.contains(FontModifiers::UNDERLINED),
-        modifiers.contains(FontModifiers::CROSSED_OUT),
-    ) {
-        (true, true) => output.write_str("text-decoration:underline line-through;"),
-        (true, false) => output.write_str("text-decoration:underline;"),
-        (false, true) => output.write_str("text-decoration:line-through;"),
-        (false, false) => Ok(()),
+impl fmt::Display for InlineStyle {
+    fn fmt(&self, output: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match (self.light.is_empty(), self.dark.is_empty()) {
+            (false, false) if self.light == self.dark => {
+                write!(output, "color:{};", self.light)?;
+            }
+            (false, false) => {
+                write!(output, "color:light-dark({},{});", self.light, self.dark)?;
+            }
+            (false, true) => write!(output, "color:{};", self.light)?,
+            (true, false) => write!(output, "color:{};", self.dark)?,
+            (true, true) => {}
+        }
+        if self.italic {
+            output.write_str("font-style:italic;")?;
+        }
+
+        Ok(())
     }
 }

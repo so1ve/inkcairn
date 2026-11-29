@@ -15,25 +15,23 @@ pub fn write(
     let code = code_without_diff_markers(source, diff);
     let highlighted = highlighter.highlight(language, &code);
     let mut source_lines = source.split_inclusive('\n');
+    let mut offset = 0;
 
-    for (index, line) in code.split_inclusive('\n').enumerate() {
+    for (index, raw_line) in code.split_inclusive('\n').enumerate() {
         let source_line = source_lines.next().unwrap();
         let class = diff_class(source_line, diff);
-        let line = line.trim_end_matches(['\r', '\n']);
+        let line = raw_line.trim_end_matches(['\r', '\n']);
+        let line_end = offset + line.len();
 
         output.write_str("<span class=\"code-line")?;
         output.write_str(class)?;
         output.write_str("\">")?;
-        let mut html = String::new();
-        match highlighted
-            .as_ref()
-            .and_then(|document| document.lines().get(index))
-        {
-            Some(highlighted) => highlighter.write_line(&mut html, line, highlighted)?,
-            None => escape(&mut html, line)?,
+        match highlighted.as_ref().and_then(|lines| lines.get(index)) {
+            Some(tokens) => highlighter.write_line(output, &code, tokens, line_end)?,
+            None => escape(output, line)?,
         }
-        output.write_str(&html)?;
         output.write_str("</span>")?;
+        offset += raw_line.len();
     }
 
     Ok(())
