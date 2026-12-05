@@ -19,7 +19,7 @@ clap = { version = "4", features = ["derive"] }
 comrak = { version = "0.56", default-features = false }
 get-port = "4"
 lightningcss = { version = "1.0.0-alpha.72", default-features = false }
-limn-hl = { version = "0.4", default-features = false, features = ["all-langs", "themes"] }
+limn-hl = { version = "0.7", default-features = false, features = ["all-langs", "themes"] }
 notify = "8.2"
 percent-encoding = "2"
 rayon = "1"
