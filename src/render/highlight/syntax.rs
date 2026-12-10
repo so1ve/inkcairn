@@ -44,8 +44,8 @@ impl Highlighter {
 
             let text = &source[start..end];
             let style = InlineStyle {
-                light: self.light_theme.tokens[token.kind.index()].hex,
-                dark: self.dark_theme.tokens[token.kind.index()].hex,
+                light: &self.light_theme.tokens[token.kind.index()].hex,
+                dark: &self.dark_theme.tokens[token.kind.index()].hex,
                 italic: token.kind == TokenKind::Comment,
             };
 
