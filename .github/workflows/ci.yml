@@ -54,3 +54,40 @@ jobs:
         with:
           server: https://cache.so1ve.dev
       - run: nix build ".#packages.${{ matrix.system }}.default" --print-build-logs --print-out-paths >> "$FIRN_PATHS_FILE"
+
+  nightly:
+    name: Nightly Release
+    needs: rust
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    concurrency:
+      group: nightly-release
+      cancel-in-progress: true
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: so1ve/workflows/setup-rust@v1
+        with:
+          toolchain: nightly
+      - run: cargo build --locked --release
+      - run: mv target/release/inkcairn inkcairn-x86_64-unknown-linux-gnu
+      - name: Publish nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="Nightly build from ${GITHUB_SHA}."
+          if gh release view nightly >/dev/null 2>&1; then
+            gh release upload nightly inkcairn-x86_64-unknown-linux-gnu --clobber
+            gh release edit nightly \
+              --prerelease \
+              --latest=false \
+              --title "Nightly" \
+              --notes "$notes"
+          else
+            gh release create nightly inkcairn-x86_64-unknown-linux-gnu \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --latest=false \
+              --title "Nightly" \
+              --notes "$notes"
+          fi
