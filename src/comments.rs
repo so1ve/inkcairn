@@ -245,7 +245,7 @@ impl GitHub<'_> {
 
 impl Comment {
     fn from_api(comment: ApiComment, replies: Vec<Self>) -> Self {
-        let created_date = comment.created_at[..10].to_owned();
+        let created_date = crate::date_time::medium_iso(&comment.created_at);
         let (author, author_url, avatar) = match comment.author {
             Some(author) => (author.login, Some(author.url), Some(author.avatar_url)),
             None => ("ghost".to_owned(), None, None),

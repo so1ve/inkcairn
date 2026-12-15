@@ -14,8 +14,10 @@ struct ArticleTemplate<'a, 'site> {
     is_post: bool,
     description: Option<&'a str>,
     published: String,
+    published_date: String,
     published_label: String,
     updated: String,
+    updated_date: String,
     updated_label: String,
     categories: Vec<CategoryLink<'a>>,
     after_content: Option<&'site str>,
@@ -104,8 +106,10 @@ impl<'site> Site<'site> {
             is_post: path.starts_with("posts/"),
             description: description.map(|description| description.html.as_str()),
             published: crate::date_time::rfc3339(article.published),
+            published_date: crate::date_time::medium(article.published),
             published_label: crate::date_time::display(article.published),
             updated: crate::date_time::rfc3339(article.updated),
+            updated_date: crate::date_time::medium(article.updated),
             updated_label: crate::date_time::display(article.updated),
             categories: self.category_links(categories),
             after_content: self.snippets.after_content,
@@ -116,7 +120,7 @@ impl<'site> Site<'site> {
                 .map(crate::date_time::rfc3339),
             repost_published_label: repost
                 .and_then(|repost| repost.published)
-                .map(crate::date_time::date),
+                .map(crate::date_time::medium),
             comments: self.comment_section(path),
         }
         .render()

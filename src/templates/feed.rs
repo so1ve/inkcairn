@@ -68,7 +68,7 @@ impl Site<'_> {
                         &RepostNoticeTemplate {
                             repost,
                             repost_published: repost.published.map(crate::date_time::rfc3339),
-                            repost_published_label: repost.published.map(crate::date_time::date),
+                            repost_published_label: repost.published.map(crate::date_time::medium),
                         }
                         .render()
                         .unwrap(),
@@ -92,7 +92,7 @@ impl Site<'_> {
                         .repost
                         .as_ref()
                         .and_then(|repost| repost.published)
-                        .map(crate::date_time::date),
+                        .map(crate::date_time::medium),
                     content,
                     published,
                 }

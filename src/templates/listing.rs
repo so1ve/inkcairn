@@ -1,5 +1,4 @@
 use askama::Template;
-use time::Date;
 
 use super::{CategoryLink, CategoryRow, PageContext, Site, chronological_posts};
 use crate::categories::Category;
@@ -11,7 +10,8 @@ pub struct PostLink<'a> {
     pub href: String,
     pub title: &'a str,
     pub published: String,
-    pub published_date: Date,
+    pub published_date: String,
+    pub published_short: String,
     pub description: Option<&'a str>,
     pub categories: Vec<CategoryLink<'a>>,
     pub pinned: bool,
@@ -60,18 +60,18 @@ impl<'site> Site<'site> {
 
     pub fn archive<'a>(&'a self, posts: &'a [RenderedPost]) -> String {
         let mut years = Vec::<ArchiveYear<'a>>::new();
-        let posts = chronological_posts(posts);
-        for post in self.post_links(posts, 0) {
-            let year = post.published_date.year();
+        for post in chronological_posts(posts) {
+            let year = post.article.published.year();
+            let link = self.post_link(post, 0);
 
             if let Some(group) = years.last_mut()
                 && group.year == year
             {
-                group.posts.push(post);
+                group.posts.push(link);
             } else {
                 years.push(ArchiveYear {
                     year,
-                    posts: vec![post],
+                    posts: vec![link],
                 });
             }
         }
@@ -101,21 +101,26 @@ impl<'site> Site<'site> {
     ) -> Vec<PostLink<'a>> {
         posts
             .into_iter()
-            .map(|post| PostLink {
-                href: self.href(&post.path.url),
-                title: &post.article.title.html,
-                published: crate::date_time::rfc3339(post.article.published),
-                published_date: post.article.published.date(),
-                description: post
-                    .description
-                    .as_ref()
-                    .map(|description| description.text.as_str())
-                    .filter(|text| !text.is_empty()),
-                categories: self.category_links(&post.path.categories[category_depth..]),
-                pinned: post.pinned,
-                repost: post.repost.is_some(),
-                draft: post.article.draft,
-            })
+            .map(|post| self.post_link(post, category_depth))
             .collect()
+    }
+
+    fn post_link<'a>(&self, post: &'a RenderedPost, category_depth: usize) -> PostLink<'a> {
+        PostLink {
+            href: self.href(&post.path.url),
+            title: &post.article.title.html,
+            published: crate::date_time::rfc3339(post.article.published),
+            published_date: crate::date_time::medium(post.article.published),
+            published_short: crate::date_time::short(post.article.published),
+            description: post
+                .description
+                .as_ref()
+                .map(|description| description.text.as_str())
+                .filter(|text| !text.is_empty()),
+            categories: self.category_links(&post.path.categories[category_depth..]),
+            pinned: post.pinned,
+            repost: post.repost.is_some(),
+            draft: post.article.draft,
+        }
     }
 }

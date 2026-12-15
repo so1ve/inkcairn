@@ -19,10 +19,10 @@
     <header class="article-header">
       {% if is_post %}
         <div class="article-meta">
-          <time class="post-date" datetime="{{ published }}" title="{{ published_label }}">{{ &published[..10] }}</time>
+          <time class="post-date" datetime="{{ published }}" title="{{ published_label }}">{{ published_date }}</time>
           {% include "category-breadcrumbs.html" %}
           {% if &updated[..10] != &published[..10] %}
-            <span class="article-updated">Updated <time class="post-date" datetime="{{ updated }}" title="{{ updated_label }}">{{ &updated[..10] }}</time></span>
+            <span class="article-updated">Updated <time class="post-date" datetime="{{ updated }}" title="{{ updated_label }}">{{ updated_date }}</time></span>
           {% endif %}
           {% if pinned %}<span class="post-flag is-pin">Pinned</span>{% endif %}
           {% if repost.is_some() %}<span class="post-flag">Repost</span>{% endif %}

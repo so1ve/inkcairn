@@ -9,30 +9,6 @@ document.getElementById("theme-toggle")?.addEventListener("click", () => {
   } catch {}
 });
 
-// Human-readable calendar dates (keep author's UTC calendar day)
-const fullDateFormat = new Intl.DateTimeFormat("en", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
-for (const time of document.querySelectorAll(".post-date")) {
-  const iso = time.dateTime.slice(0, 10);
-  if (iso.length === 10) {
-    time.textContent = fullDateFormat.format(new Date(iso));
-  }
-}
-
-const shortDateFormat = new Intl.DateTimeFormat("en", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-for (const time of document.querySelectorAll(".archive-date")) {
-  const iso = time.dateTime.slice(0, 10);
-  if (iso.length === 10) {
-    time.textContent = shortDateFormat.format(new Date(iso));
-  }
-}
-
 // Live margin TOC active highlight
 const tocLinks = [...document.querySelectorAll(".toc-list a[href^='#']")];
 if (tocLinks.length) {
