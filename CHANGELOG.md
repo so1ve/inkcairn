@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.17](https://github.com/so1ve/inkcairn/compare/v0.1.16...v0.1.17) - 2026-12-15
+
+### Added
+
+- add collapsible code blocks, language icons, and English-only UI
+- redesign theme with humanist editorial layout
+
+### Other
+
+- format dates at build time instead of in client JS
+- publish nightly prerelease binary on main
+
 ## [0.1.16](https://github.com/so1ve/inkcairn/compare/v0.1.15...v0.1.16) - 2026-12-10
 
 ### Other
