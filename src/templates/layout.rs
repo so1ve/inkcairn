@@ -14,7 +14,7 @@ impl<'site> Site<'site> {
         let title = if path.is_empty() {
             self.metadata.title.clone()
         } else {
-            format!("{title} — {}", self.metadata.title)
+            format!("{title} - {}", self.metadata.title)
         };
         let canonical_url = self
             .metadata
@@ -26,17 +26,17 @@ impl<'site> Site<'site> {
 
         navigation.push(Navigation {
             href: self.href(""),
-            label: self.label("Home", "首页"),
+            label: "Home",
             current: path.is_empty(),
         });
         navigation.push(Navigation {
             href: self.href("posts.html"),
-            label: self.label("Posts", "文章"),
+            label: "Posts",
             current: path == "posts.html" || path.starts_with("posts/"),
         });
         navigation.push(Navigation {
             href: self.href("archive.html"),
-            label: self.label("Archive", "归档"),
+            label: "Archive",
             current: path == "archive.html",
         });
         navigation.extend(self.pages.iter().map(|page| Navigation {
@@ -56,7 +56,7 @@ impl<'site> Site<'site> {
     }
 
     pub fn not_found(&self) -> String {
-        let mut page = self.page("404.html", self.label("Page not found", "找不到页面"));
+        let mut page = self.page("404.html", "Page not found");
         page.canonical_url = None;
 
         NotFoundTemplate {

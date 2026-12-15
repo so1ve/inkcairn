@@ -1,8 +1,4 @@
-{% let original_title = repost.title.as_deref().unwrap_or(site.label("the original article", "原文")) %}
-<aside class="repost-notice" aria-label="{{ site.label("Original source", "原文出处") }}">
-  {% if site.is_chinese() %}
-    转载自 {{ repost.author }} 的 {% if let Some(url) = repost.url.as_deref() %}<a href="{{ url }}" rel="external">{{ original_title }}</a>{% else %}{{ original_title }}{% endif %}{% if let Some(published) = repost_published %}，原载于 <time class="post-date" datetime="{{ published }}">{{ repost_published_label.as_deref().unwrap() }}</time>{% endif %}。
-  {% else %}
-    Reposted from {% if let Some(url) = repost.url.as_deref() %}<a href="{{ url }}" rel="external">{{ original_title }}</a>{% else %}{{ original_title }}{% endif %} by {{ repost.author }}{% if let Some(published) = repost_published %}, published <time class="post-date" datetime="{{ published }}">{{ repost_published_label.as_deref().unwrap() }}</time>{% endif %}.
-  {% endif %}
+{% let original_title = repost.title.as_deref().unwrap_or("the original article") %}
+<aside class="repost-notice" aria-label="Original source">
+  Reposted from {% if let Some(url) = repost.url.as_deref() %}<a href="{{ url }}" rel="external">{{ original_title }}</a>{% else %}{{ original_title }}{% endif %} by {{ repost.author }}{% if let Some(published) = repost_published %}, published <time class="post-date" datetime="{{ published }}">{{ repost_published_label.as_deref().unwrap() }}</time>{% endif %}.
 </aside>

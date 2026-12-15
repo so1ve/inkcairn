@@ -3,13 +3,13 @@
 {% block content %}
 <div class="site-col">
   <header class="page-head">
-    <h1 class="page-h1">{{ page.site.label("Posts", "文章") }}</h1>
+    <h1 class="page-h1">Posts</h1>
   </header>
   {% include "category-nav.html" %}
   {% if !posts.is_empty() %}
     {% include "post-list.html" %}
   {% else %}
-    <p class="empty-state">{{ page.site.label("No posts yet.", "暂时没有文章。") }}</p>
+    <p class="empty-state">No posts yet.</p>
   {% endif %}
 </div>
 {% endblock %}

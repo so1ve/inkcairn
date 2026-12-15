@@ -1,7 +1,4 @@
 (() => {
-const chinese = document.documentElement.matches(":lang(zh)");
-const locale = document.documentElement.lang || undefined;
-
 // Instant theme toggle
 document.getElementById("theme-toggle")?.addEventListener("click", () => {
   const root = document.documentElement;
@@ -13,8 +10,8 @@ document.getElementById("theme-toggle")?.addEventListener("click", () => {
 });
 
 // Human-readable calendar dates (keep author's UTC calendar day)
-const fullDateFormat = new Intl.DateTimeFormat(locale, {
-  dateStyle: chinese ? "long" : "medium",
+const fullDateFormat = new Intl.DateTimeFormat("en", {
+  dateStyle: "medium",
   timeZone: "UTC",
 });
 for (const time of document.querySelectorAll(".post-date")) {
@@ -24,7 +21,7 @@ for (const time of document.querySelectorAll(".post-date")) {
   }
 }
 
-const shortDateFormat = new Intl.DateTimeFormat(locale, {
+const shortDateFormat = new Intl.DateTimeFormat("en", {
   month: "short",
   day: "numeric",
   timeZone: "UTC",
@@ -72,8 +69,33 @@ if (tocLinks.length) {
 
 // Code block copy button
 for (const button of document.querySelectorAll(".copy-code")) {
-  if (chinese) button.ariaLabel = button.title = "复制代码";
   button.addEventListener("click", event => copyCode(button, event.detail > 0));
+}
+
+// Opt-in collapsible code blocks
+for (const pre of document.querySelectorAll("pre[data-collapsible]")) {
+  const button = pre.querySelector(".code-toggle");
+  const code = pre.querySelector("code");
+  if (!button || !code) continue;
+
+  if (code.scrollHeight <= code.clientHeight + 48) {
+    delete pre.dataset.collapsible;
+    delete pre.dataset.collapsed;
+    continue;
+  }
+
+  const sync = collapsed => {
+    pre.toggleAttribute("data-collapsed", collapsed);
+    button.setAttribute("aria-expanded", String(!collapsed));
+    button.textContent = collapsed ? "Show all" : "Collapse";
+  };
+
+  sync(true);
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    const collapsed = pre.hasAttribute("data-collapsed");
+    sync(!collapsed);
+  });
 }
 
 async function copyCode(button, releaseFocus) {
@@ -87,12 +109,12 @@ async function copyCode(button, releaseFocus) {
   }
 
   button.dataset.copied = "";
-  button.ariaLabel = button.title = chinese ? "已复制" : "Copied";
+  button.ariaLabel = button.title = "Copied";
   if (releaseFocus) button.blur();
 
   setTimeout(() => {
     delete button.dataset.copied;
-    button.ariaLabel = button.title = chinese ? "复制代码" : "Copy code";
+    button.ariaLabel = button.title = "Copy code";
   }, 1200);
 }
 

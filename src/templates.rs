@@ -98,19 +98,6 @@ impl<'a> Site<'a> {
         format!("{}/{path}", self.root_url)
     }
 
-    fn is_chinese(&self) -> bool {
-        self.metadata
-            .language
-            .split('-')
-            .next()
-            .unwrap()
-            .eq_ignore_ascii_case("zh")
-    }
-
-    fn label(&self, english: &'static str, chinese: &'static str) -> &'static str {
-        if self.is_chinese() { chinese } else { english }
-    }
-
     fn category_links<'path>(&self, path: &'path [CategoryPath]) -> Vec<CategoryLink<'path>> {
         path.iter()
             .map(|category| CategoryLink {
@@ -134,7 +121,7 @@ impl<'a> Site<'a> {
         let mut top_items = Vec::with_capacity(all_categories.len() + 1);
         top_items.push(CategoryTab {
             href: self.href("posts.html"),
-            label: self.label("All", "全部"),
+            label: "All",
             post_count: total_posts,
             current: active_path.is_empty().then_some("page"),
         });

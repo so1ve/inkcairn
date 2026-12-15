@@ -32,8 +32,7 @@ struct FeedItem<'a> {
 
 #[derive(Template)]
 #[template(path = "repost-notice.html")]
-struct RepostNoticeTemplate<'a, 'site> {
-    site: &'a Site<'site>,
+struct RepostNoticeTemplate<'a> {
     repost: &'a Repost,
     repost_published: Option<String>,
     repost_published_label: Option<String>,
@@ -67,7 +66,6 @@ impl Site<'_> {
                 if let Some(repost) = post.repost.as_ref() {
                     content.push_str(
                         &RepostNoticeTemplate {
-                            site: self,
                             repost,
                             repost_published: repost.published.map(crate::date_time::rfc3339),
                             repost_published_label: repost.published.map(crate::date_time::date),

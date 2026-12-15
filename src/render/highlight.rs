@@ -1,3 +1,4 @@
+mod icons;
 mod lines;
 mod syntax;
 
@@ -6,9 +7,11 @@ use std::collections::HashMap;
 use std::fmt;
 
 use comrak::adapters::SyntaxHighlighterAdapter;
-use comrak::html::write_opening_tag;
+use comrak::html::{escape, write_opening_tag};
 
 const COPY_BUTTON: &str = r#"<button class="copy-code" type="button" aria-label="Copy code" title="Copy code"><svg class="copy-icon" viewBox="0 0 16 16" aria-hidden="true"><g transform="translate(1 1)"><rect x="5" y="5" width="8" height="8" rx="1"></rect><path d="M3 11H2a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v1"></path></g></svg><svg class="copy-success" viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 8 3 3 8-8"></path></svg></button>"#;
+const COLLAPSE_BUTTON: &str =
+    r#"<button class="code-toggle" type="button" aria-expanded="false" hidden></button>"#;
 
 #[derive(Default)]
 pub struct Highlighter {
@@ -31,14 +34,35 @@ impl SyntaxHighlighterAdapter for Highlighter {
         output: &mut dyn fmt::Write,
         mut attributes: HashMap<&'static str, Cow<'_, str>>,
     ) -> fmt::Result {
-        if let Some(info) = attributes.remove("lang")
-            && let Some(language) = Fence::parse(Some(info.as_ref())).language
-        {
-            attributes.insert("data-language", Cow::Owned(language.to_owned()));
+        let mut language = None;
+        let mut collapse = false;
+        if let Some(info) = attributes.remove("lang") {
+            let fence = Fence::parse(Some(info.as_ref()));
+            if let Some(lang) = fence.language {
+                let owned = lang.to_owned();
+                attributes.insert("data-language", Cow::Owned(owned.clone()));
+                language = Some(owned);
+            }
+            if fence.collapse {
+                collapse = true;
+                attributes.insert("data-collapsible", Cow::Borrowed(""));
+                attributes.insert("data-collapsed", Cow::Borrowed(""));
+            }
         }
 
         write_opening_tag(output, "pre", attributes)?;
-        output.write_str(COPY_BUTTON)
+        if let Some(lang) = language.as_deref() {
+            output.write_str("<span class=\"code-lang\" data-label=\"")?;
+            escape(output, lang)?;
+            output.write_str("\" aria-hidden=\"true\">")?;
+            output.write_str(icons::svg_for(lang))?;
+            output.write_str("</span>")?;
+        }
+        output.write_str(COPY_BUTTON)?;
+        if collapse {
+            output.write_str(COLLAPSE_BUTTON)?;
+        }
+        Ok(())
     }
 
     fn write_code_tag(
@@ -53,19 +77,35 @@ impl SyntaxHighlighterAdapter for Highlighter {
 struct Fence<'a> {
     language: Option<&'a str>,
     diff: bool,
+    collapse: bool,
 }
 
 impl<'a> Fence<'a> {
     fn parse(info: Option<&'a str>) -> Self {
-        let mut tokens = info
+        let mut language = None;
+        let mut diff = false;
+        let mut collapse = false;
+
+        for token in info
             .into_iter()
             .flat_map(|info| info.split(','))
             .map(str::trim)
-            .filter(|token| !token.is_empty());
-        let language = tokens.next();
-        let diff = tokens.any(|token| token == "diff");
+            .filter(|token| !token.is_empty())
+        {
+            if token == "collapse" {
+                collapse = true;
+            } else if language.is_none() {
+                language = Some(token);
+            } else if token == "diff" {
+                diff = true;
+            }
+        }
 
-        Self { language, diff }
+        Self {
+            language,
+            diff,
+            collapse,
+        }
     }
 }
 
@@ -141,5 +181,35 @@ mod tests {
             let html = render(info, "a < b & c\n");
             assert_eq!(html, "<span class=\"code-line\">a &lt; b &amp; c</span>");
         }
+    }
+
+    #[test]
+    fn parses_collapse_fence_modifier_and_emits_toggle() {
+        use std::borrow::Cow;
+        use std::collections::HashMap;
+
+        let highlighter = Highlighter::default();
+        let mut html = String::new();
+        let mut attrs = HashMap::from([("lang", Cow::Borrowed("ts,diff,collapse"))]);
+        highlighter.write_pre_tag(&mut html, attrs).unwrap();
+
+        assert!(html.contains("data-language=\"ts\""));
+        assert!(html.contains("class=\"code-lang\" data-label=\"ts\""));
+        assert!(html.contains("class=\"code-lang-icon\""));
+        assert!(html.contains("data-collapsible=\"\""));
+        assert!(html.contains("data-collapsed=\"\""));
+        assert!(html.contains("class=\"code-toggle\""));
+
+        let mut plain = String::new();
+        attrs = HashMap::from([("lang", Cow::Borrowed("collapse"))]);
+        highlighter.write_pre_tag(&mut plain, attrs).unwrap();
+        assert!(!plain.contains("data-language="));
+        assert!(plain.contains("data-collapsible=\"\""));
+
+        let mut normal = String::new();
+        attrs = HashMap::from([("lang", Cow::Borrowed("rust"))]);
+        highlighter.write_pre_tag(&mut normal, attrs).unwrap();
+        assert!(!normal.contains("data-collapsible"));
+        assert!(!normal.contains("code-toggle"));
     }
 }

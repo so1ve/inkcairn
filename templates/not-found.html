@@ -5,8 +5,8 @@
 {% block content %}
 <div class="site-col plain-page">
   <header class="page-head">
-    <h1 class="page-h1">{{ page.site.label("Page not found", "找不到页面") }}</h1>
+    <h1 class="page-h1">Page not found</h1>
   </header>
-  <p class="empty-state">{{ page.site.label("The page you were looking for does not exist.", "这个页面不存在。") }} <a class="ink-link" href="{{ home_href }}">{{ page.site.label("Return home.", "返回首页") }}</a></p>
+  <p class="empty-state">The page you were looking for does not exist. <a class="ink-link" href="{{ home_href }}">Return home.</a></p>
 </div>
 {% endblock %}

@@ -1,5 +1,5 @@
 {% if !category_rows.is_empty() %}
-  <nav class="cat-nav" aria-label="{{ page.site.label("Categories", "分类") }}">
+  <nav class="cat-nav" aria-label="Categories">
     {% for row in category_rows %}
       <div class="cat-row{% if row.is_sub %} cat-row-sub{% endif %}">
         {% for item in row.items %}

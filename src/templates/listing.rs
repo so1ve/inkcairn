@@ -77,7 +77,7 @@ impl<'site> Site<'site> {
         }
 
         ArchiveTemplate {
-            page: self.page("archive.html", self.label("Archive", "归档")),
+            page: self.page("archive.html", "Archive"),
             years,
         }
         .render()
@@ -86,7 +86,7 @@ impl<'site> Site<'site> {
 
     pub fn posts<'a>(&'a self, categories: &'a [Category], posts: &'a [RenderedPost]) -> String {
         PostsTemplate {
-            page: self.page("posts.html", self.label("Posts", "文章")),
+            page: self.page("posts.html", "Posts"),
             category_rows: self.category_rows(categories, &[], posts.len()),
             posts: self.post_links(posts, 0),
         }

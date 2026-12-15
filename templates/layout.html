@@ -14,6 +14,7 @@
     <script>try{const k="inkcairn:theme",s=localStorage.getItem(k),d=s?s==="dark":matchMedia("(prefers-color-scheme:dark)").matches;document.documentElement.dataset.theme=d?"dark":"light"}catch{}</script>
     <link rel="preload" href="{{ page.site.root_url }}/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ page.site.root_url }}/fonts/source-serif-4.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ page.site.root_url }}/fonts/ibm-plex-mono.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ page.site.root_url }}/style.css">
     <link rel="stylesheet" href="{{ page.site.root_url }}/search.css">
     {# Register pagereveal before the browser captures the incoming post. #}
@@ -22,7 +23,7 @@
     {% if let Some(head) = page.site.snippets.head %}{{ head|safe }}{% endif %}
   </head>
   <body>
-    <a class="skip-link" href="#content">{{ page.site.label("Skip to content", "跳至正文") }}</a>
+    <a class="skip-link" href="#content">Skip to content</a>
     <header class="site-header">
       <div class="site-col site-header-inner">
         {% let home = page.navigation[0].current %}
@@ -30,16 +31,16 @@
           {% if home %}<h1>{{ page.site.metadata.title }}</h1>{% else %}{{ page.site.metadata.title }}{% endif %}
         </a>
         <div class="site-header-right">
-          <nav class="site-nav" aria-label="{{ page.site.label("Primary", "主导航") }}">
+          <nav class="site-nav" aria-label="Primary">
             {% for item in page.navigation %}
               <a href="{{ item.href }}"{% if item.current %} aria-current="page"{% endif %}>{{ item.label|safe }}</a>
             {% endfor %}
           </nav>
           <div class="site-tools">
-            <a class="icon-btn search-trigger" href="{{ page.site.root_url }}/search.html" aria-label="{{ page.site.label("Search", "搜索") }}" title="{{ page.site.label("Search (/)", "搜索 (/)") }}" aria-keyshortcuts="/">
+            <a class="icon-btn search-trigger" href="{{ page.site.root_url }}/search.html" aria-label="Search" title="Search (/)" aria-keyshortcuts="/">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
             </a>
-            <button class="icon-btn" id="theme-toggle" type="button" aria-label="{{ page.site.label("Toggle color theme", "切换明暗主题") }}" title="{{ page.site.label("Toggle color theme", "切换明暗主题") }}">
+            <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme">
               <svg class="theme-icon-light" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
               <svg class="theme-icon-dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"></path></svg>
             </button>
@@ -49,21 +50,21 @@
     </header>
     <main class="site-main" id="content">{% block content %}{% endblock %}</main>
     {% block quick_search %}
-      <dialog class="search-dialog" aria-label="{{ page.site.label("Search posts and pages", "搜索文章和页面") }}">
+      <dialog class="search-dialog" aria-label="Search posts and pages">
         {% include "search-form.html" %}
         <button type="submit" form="search-form" class="search-all" hidden>
-          <span>{{ page.site.label("View all results", "查看全部结果") }}</span>
+          <span>View all results</span>
           <span class="search-all-key" aria-hidden="true">↵</span>
         </button>
       </dialog>
     {% endblock %}
     <footer class="site-footer">
       <div class="site-col site-footer-inner">
-        <span>{% if page.site.is_chinese() %}使用 <a href="https://github.com/so1ve/inkcairn">Inkcairn</a> 构建{% else %}Built with <a href="https://github.com/so1ve/inkcairn">Inkcairn</a>{% endif %}</span>
-        <nav class="site-footer-links" aria-label="{{ page.site.label("Footer", "页脚") }}">
+        <span>Built with <a href="https://github.com/so1ve/inkcairn">Inkcairn</a></span>
+        <nav class="site-footer-links" aria-label="Footer">
           {% if page.site.metadata.url.is_some() %}
             <a href="{{ page.site.root_url }}/rss.xml">RSS</a>
-            <a href="{{ page.site.root_url }}/sitemap.xml">{{ page.site.label("Sitemap", "站点地图") }}</a>
+            <a href="{{ page.site.root_url }}/sitemap.xml">Sitemap</a>
           {% endif %}
           {% if let Some(build) = page.site.build %}
             {% if let Some(url) = build.url %}<a class="build-label" href="{{ url }}">{{ build.label }}</a>{% else %}<span class="build-label">{{ build.label }}</span>{% endif %}
@@ -71,7 +72,7 @@
         </nav>
       </div>
     </footer>
-    <dialog class="image-lightbox" id="image-lightbox" aria-label="{{ page.site.label("Image preview", "查看大图") }}">
+    <dialog class="image-lightbox" id="image-lightbox" aria-label="Image preview">
       <img alt="">
     </dialog>
   </body>

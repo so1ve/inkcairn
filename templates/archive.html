@@ -3,9 +3,9 @@
 {% block content %}
 <div class="site-col">
   <header class="page-head">
-    <h1 class="page-h1">{{ page.site.label("Archive", "归档") }}</h1>
+    <h1 class="page-h1">Archive</h1>
     {% if years.len() > 1 %}
-      <nav class="year-nav" aria-label="{{ page.site.label("Years", "年份") }}">
+      <nav class="year-nav" aria-label="Years">
         {% for year in years %}<a href="#{{ year.year }}">{{ year.year }}</a>{% endfor %}
       </nav>
     {% endif %}
@@ -19,9 +19,9 @@
           <li class="arch-row">
             <a class="arch-title" href="{{ post.href }}">{{ post.title|safe }}</a>
             <span class="arch-right">
-              {%- if post.pinned %}<span class="post-flag is-pin">{{ page.site.label("Pinned", "置顶") }}</span>{% endif %}
-              {%- if post.repost %}<span class="post-flag">{{ page.site.label("Repost", "转载") }}</span>{% endif %}
-              {%- if post.draft %}<span class="post-flag">{{ page.site.label("Draft", "草稿") }}</span>{% endif %}
+              {%- if post.pinned %}<span class="post-flag is-pin">Pinned</span>{% endif %}
+              {%- if post.repost %}<span class="post-flag">Repost</span>{% endif %}
+              {%- if post.draft %}<span class="post-flag">Draft</span>{% endif %}
               {%- if !post.categories.is_empty() -%}
                 <span class="cat-crumbs-inline">{% for category in post.categories %}{% if !loop.first %}<span class="cat-sep" aria-hidden="true">/</span>{% endif %}<a href="{{ category.href }}">{{ category.label }}</a>{% endfor %}</span>
               {%- endif -%}
@@ -32,7 +32,7 @@
       </ol>
     </section>
   {% else %}
-    <p class="empty-state">{{ page.site.label("No posts yet.", "暂时没有文章。") }}</p>
+    <p class="empty-state">No posts yet.</p>
   {% endfor %}
 </div>
 {% endblock %}

@@ -1,4 +1,3 @@
-const chinese = document.documentElement.matches(":lang(zh)");
 const dialog = document.querySelector(".search-dialog");
 const page = dialog ?? document.querySelector(".search-page");
 const input = page.querySelector(".search-input");
@@ -146,8 +145,8 @@ const highlight = (element, text, terms) => {
   element.append(document.createTextNode(text.slice(offset)));
 };
 
-const dates = new Intl.DateTimeFormat(document.documentElement.lang, {
-  dateStyle: chinese ? "long" : "medium",
+const dates = new Intl.DateTimeFormat("en", {
+  dateStyle: "medium",
   timeZone: "UTC",
 });
 
@@ -182,7 +181,7 @@ function resultItem({ entry, result }) {
 
   const fields = Object.values(result.match).flat();
   const metadata = [
-    entry.repost ? (chinese ? "转载" : "Repost") : "",
+    entry.repost ? "Repost" : "",
     !dialog || fields.includes("categories") ? entry.categories : "",
   ].filter(Boolean);
   if (metadata.length) {
@@ -241,9 +240,7 @@ async function search() {
   if (allResults) allResults.hidden = true;
 
   if (!catalog || (query && !engine)) {
-    status.textContent = chinese
-      ? (query ? "正在搜索…" : "正在加载最近文章…")
-      : (query ? "Searching…" : "Loading recent posts…");
+    status.textContent = query ? "Searching…" : "Loading recent posts…";
   }
   try {
     const documents = await (catalog ??= loadDocuments());
@@ -256,9 +253,7 @@ async function search() {
     if (!query) {
       const recent = documents.filter(entry => !entry.breadcrumbs && entry.published).slice(0, 4);
       results.append(...recent.map(entry => resultItem({ entry })));
-      status.textContent = chinese
-        ? (recent.length ? "最近文章" : "搜索文章和页面")
-        : (recent.length ? "Recent posts" : "Search posts and pages");
+      status.textContent = recent.length ? "Recent posts" : "Search posts and pages";
       return;
     }
 
@@ -266,16 +261,16 @@ async function search() {
     shown = 0;
     showMore();
     const count = matches.length;
-    status.textContent = chinese
-      ? (count ? `找到 ${count} 条结果` : `没有找到与「${query}」相关的内容`)
-      : (count ? (count === 1 ? "1 result" : `${count} results`) : `No results for “${query}”`);
+    status.textContent = count
+      ? (count === 1 ? "1 result" : `${count} results`)
+      : `No results for “${query}”`;
     if (allResults) allResults.hidden = !count;
   } catch {
     if (current !== request) return;
     engine = undefined;
     catalog = undefined;
     results.replaceChildren();
-    status.textContent = chinese ? "搜索加载失败，按回车重试。" : "Could not load search. Press Enter to try again.";
+    status.textContent = "Could not load search. Press Enter to try again.";
   }
 }
 

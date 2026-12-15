@@ -3,7 +3,7 @@
 {% block content %}
 <div class="article-wrap">
   {% if article.outline.len() > 1 %}
-    <aside class="toc-margin" aria-label="{{ page.site.label("Contents", "目录") }}">
+    <aside class="toc-margin" aria-label="Contents">
       <nav class="toc-sticky">
         <ol class="toc-list">
           {% for heading in article.outline %}
@@ -22,13 +22,13 @@
           <time class="post-date" datetime="{{ published }}" title="{{ published_label }}">{{ &published[..10] }}</time>
           {% include "category-breadcrumbs.html" %}
           {% if &updated[..10] != &published[..10] %}
-            <span class="article-updated">{{ page.site.label("Updated", "更新于") }} <time class="post-date" datetime="{{ updated }}" title="{{ updated_label }}">{{ &updated[..10] }}</time></span>
+            <span class="article-updated">Updated <time class="post-date" datetime="{{ updated }}" title="{{ updated_label }}">{{ &updated[..10] }}</time></span>
           {% endif %}
-          {% if pinned %}<span class="post-flag is-pin">{{ page.site.label("Pinned", "置顶") }}</span>{% endif %}
-          {% if repost.is_some() %}<span class="post-flag">{{ page.site.label("Repost", "转载") }}</span>{% endif %}
-          {% if article.draft %}<span class="post-flag">{{ page.site.label("Draft", "草稿") }}</span>{% endif %}
+          {% if pinned %}<span class="post-flag is-pin">Pinned</span>{% endif %}
+          {% if repost.is_some() %}<span class="post-flag">Repost</span>{% endif %}
+          {% if article.draft %}<span class="post-flag">Draft</span>{% endif %}
           {% if let Some(comments) = comments %}
-            <a class="article-comments-link" href="#comments">{{ page.site.label("Comments", "评论") }}{% if let Some(discussion) = comments.discussion %}{% if discussion.count > 0 %} {{ discussion.count }}{% endif %}{% endif %}</a>
+            <a class="article-comments-link" href="#comments">Comments{% if let Some(discussion) = comments.discussion %}{% if discussion.count > 0 %} {{ discussion.count }}{% endif %}{% endif %}</a>
           {% endif %}
         </div>
         <h1 class="article-h1">{{ article.title.html|safe }}</h1>
@@ -38,7 +38,6 @@
           {% endif %}
         {% endif %}
         {% if let Some(repost) = repost %}
-          {% let site = page.site %}
           {% include "repost-notice.html" %}
         {% endif %}
         <div class="article-ornament" aria-hidden="true"></div>
@@ -49,7 +48,7 @@
 
     {% if article.outline.len() > 1 %}
       <details class="toc-inline">
-        <summary>{{ page.site.label("Contents", "目录") }}<span class="toc-inline-chevron" aria-hidden="true">▾</span></summary>
+        <summary>Contents<span class="toc-inline-chevron" aria-hidden="true">▾</span></summary>
         <ol>
           {% for heading in article.outline %}
             <li class="toc-l{{ heading.level }}"><a href="#{{ heading.id }}">{{ heading.title }}</a></li>

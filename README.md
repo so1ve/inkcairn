@@ -238,6 +238,16 @@ Add `diff` after the language to highlight changed lines:
 ```
 ````
 
+Add `collapse` to start a long code block collapsed to a preview height with an
+expand/collapse toggle (combine with `diff` as `rust,diff,collapse`, or use
+`collapse` alone for plain text):
+
+````markdown
+```rust,collapse
+// A long listing that readers can expand on demand.
+```
+````
+
 Footnotes and callouts are also available:
 
 ```markdown

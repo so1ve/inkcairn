@@ -11,7 +11,7 @@ struct SearchTemplate<'a, 'site> {
 impl Site<'_> {
     pub fn search_page(&self) -> String {
         SearchTemplate {
-            page: self.page("search.html", self.label("Search", "搜索")),
+            page: self.page("search.html", "Search"),
         }
         .render()
         .unwrap()

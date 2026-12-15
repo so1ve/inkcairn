@@ -1,13 +1,13 @@
 <form class="search-form" id="search-form" role="search" action="{{ page.site.root_url }}/search.html">
   <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
-  <input class="search-input" name="q" type="search" aria-label="{{ page.site.label("Search posts and pages", "搜索文章和页面") }}" aria-describedby="search-status" placeholder="{{ page.site.label("Search posts and pages…", "搜索文章和页面…") }}" autocomplete="off" spellcheck="false">
-  <button class="search-clear" type="button" aria-label="{{ page.site.label("Clear search", "清空搜索") }}" hidden>
+  <input class="search-input" name="q" type="search" aria-label="Search posts and pages" aria-describedby="search-status" placeholder="Search posts and pages…" autocomplete="off" spellcheck="false">
+  <button class="search-clear" type="button" aria-label="Clear search" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
   </button>
-  <button type="button" aria-label="{{ page.site.label("Close search", "关闭搜索") }}" class="close-search"><span class="close-search-key">Esc</span><span class="close-search-cancel">{{ page.site.label("Cancel", "取消") }}</span></button>
+  <button type="button" aria-label="Close search" class="close-search"><span class="close-search-key">Esc</span><span class="close-search-cancel">Cancel</span></button>
 </form>
 <div class="search-body">
   <p class="search-status" id="search-status" role="status"></p>
   <ol class="search-results"></ol>
-  <button class="search-more" type="button" hidden>{{ page.site.label("More results", "显示更多结果") }}</button>
+  <button class="search-more" type="button" hidden>More results</button>
 </div>
