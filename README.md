@@ -12,6 +12,9 @@ authors normally write no date metadata.
 
 Checkout <https://inkcairn.so1ve.dev>.
 
+To preview the Chinese sample blog locally, run `cargo run -- dev demo-zh`
+from this repository. The English sample is in `demo/`.
+
 ## Quick start
 
 Create and preview a site:
@@ -52,6 +55,11 @@ The first `#` heading is the site title, and the introductory text is its
 description. Only the title is required. `language` defaults to `en`. Set `url`
 when publishing the site so links, the RSS feed, and the sitemap use the public
 address.
+
+The home page keeps Markdown links and formatting in the introduction below
+the title. To add a portrait, put an image in `assets/` and set
+`avatar: assets/me.webp` in the front matter of `inkcairn.md`. The path is
+relative to the home page. Omit it for a text-only introduction.
 
 ### Generate static giscus comments
 
@@ -115,8 +123,9 @@ A short introduction to the post.
 Write the rest of the post here.
 ```
 
-The first `#` heading is the title. The introductory content is shown in post
-lists and as a lead section in the article header.
+The first `#` heading is the title. The content before the next heading serves
+as the introduction and provides the summary shown in post listings and search
+results.
 
 ### Dates
 
@@ -288,11 +297,23 @@ Optional snippets can add shared content:
 
 ```text
 snippets/head.html         content added to every page's <head>
-snippets/home.md           content shown above the home-page post list
+snippets/home.md           content shown after the home-page post list
 snippets/after-content.md  content shown after every post and page
 ```
 
 Each snippet may use either `.md` or `.html`, but not both.
+
+## Reading and browsing
+
+Press `/` to search from any page. The search dialog starts with recent posts.
+Use the up and down arrows to select a match and Enter to open it. Pressing
+Enter in the search field opens the full results with a shareable URL.
+Escape closes the search dialog.
+
+On the Posts page, switch between top-level categories and nested subcategories
+using the category strip below the title. In an article with multiple sections,
+a table of contents appears in the right margin on wide screens and as a
+collapsible **Contents** section above the body on narrower screens.
 
 ## Preview and build
 
@@ -329,11 +350,12 @@ inkcairn build --include-drafts
 
 ## Credits
 
-Theme is based on [Cactus](https://github.com/probberechts/hexo-theme-cactus)
+The original theme was based on [Cactus](https://github.com/probberechts/hexo-theme-cactus).
 
 The theme bundles the Latin subsets of
-[Source Serif 4](https://github.com/adobe-fonts/source-serif) and
-[IBM Plex Mono](https://github.com/IBM/plex), both licensed under the SIL Open
+[Geist](https://github.com/vercel/geist-font),
+[Source Serif 4](https://github.com/adobe-fonts/source-serif), and
+[IBM Plex Mono](https://github.com/IBM/plex), all licensed under the SIL Open
 Font License 1.1. See `theme/fonts/`.
 
 ## LICENSE

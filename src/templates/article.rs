@@ -11,6 +11,7 @@ use crate::render::{RenderedArticle, RenderedDescription, RenderedPage, Rendered
 struct ArticleTemplate<'a, 'site> {
     page: PageContext<'a, 'site>,
     article: &'a RenderedArticle,
+    is_post: bool,
     description: Option<&'a str>,
     published: String,
     published_label: String,
@@ -100,6 +101,7 @@ impl<'site> Site<'site> {
         ArticleTemplate {
             page,
             article,
+            is_post: path.starts_with("posts/"),
             description: description.map(|description| description.html.as_str()),
             published: crate::date_time::rfc3339(article.published),
             published_label: crate::date_time::display(article.published),

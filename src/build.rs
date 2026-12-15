@@ -119,7 +119,7 @@ fn generate(
         bytes: site.posts(&categories, &posts).into_bytes(),
         source: None,
     });
-    render_categories(&mut files, &categories, &posts, &site);
+    render_categories(&mut files, &categories, &categories, &posts, &site);
     files.extend(theme::files());
     if metadata.comments.is_some() {
         files.extend(comments::files());
@@ -215,6 +215,7 @@ fn render_page(page: &RenderedPage, site: &templates::Site<'_>) -> OutputFile {
 
 fn render_categories(
     files: &mut Vec<OutputFile>,
+    all_categories: &[categories::Category],
     categories: &[categories::Category],
     posts: &[RenderedPost],
     site: &templates::Site<'_>,
@@ -224,9 +225,9 @@ fn render_categories(
 
         files.push(OutputFile {
             path: PathBuf::from(&current.output),
-            bytes: site.category(category, posts).into_bytes(),
+            bytes: site.category(all_categories, category, posts).into_bytes(),
             source: None,
         });
-        render_categories(files, &category.children, posts, site);
+        render_categories(files, all_categories, &category.children, posts, site);
     }
 }

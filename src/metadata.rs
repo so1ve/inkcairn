@@ -13,6 +13,7 @@ struct Frontmatter {
     #[serde(default = "default_language")]
     language: String,
     url: Option<String>,
+    avatar: Option<String>,
     comments: Option<Giscus>,
 }
 
@@ -21,6 +22,7 @@ impl Default for Frontmatter {
         Self {
             language: default_language(),
             url: None,
+            avatar: None,
             comments: None,
         }
     }
@@ -39,6 +41,8 @@ pub struct Metadata {
     pub language: String,
     pub title: String,
     pub description: Option<String>,
+    pub introduction: String,
+    pub avatar: Option<String>,
     pub url: Option<String>,
     pub comments: Option<Giscus>,
 }
@@ -77,13 +81,20 @@ impl Metadata {
                 path.display()
             );
         }
-        let description = Parser::plain_text(Parser::description_nodes(title_heading));
+        let nodes = Parser::description_nodes(title_heading);
+        let description = Parser::plain_text(nodes.iter().copied());
         let description = (!description.is_empty()).then_some(description);
+        let mut introduction = String::new();
+        for node in nodes {
+            comrak::format_html(node, &parser.options, &mut introduction)?;
+        }
 
         Ok(Self {
             language,
             title,
             description,
+            introduction,
+            avatar: frontmatter.avatar,
             url,
             comments,
         })

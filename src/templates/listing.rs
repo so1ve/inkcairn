@@ -1,9 +1,11 @@
 use askama::Template;
 use time::Date;
 
-use super::{CategoryLink, PageContext, Site, chronological_posts};
+use super::{CategoryLink, CategoryRow, PageContext, Site, chronological_posts};
 use crate::categories::Category;
 use crate::render::RenderedPost;
+
+const HOME_POST_LIMIT: usize = 7;
 
 pub struct PostLink<'a> {
     pub href: String,
@@ -12,9 +14,9 @@ pub struct PostLink<'a> {
     pub published_date: Date,
     pub description: Option<&'a str>,
     pub categories: Vec<CategoryLink<'a>>,
-    pub draft: bool,
     pub pinned: bool,
     pub repost: bool,
+    pub draft: bool,
 }
 
 struct ArchiveYear<'a> {
@@ -27,6 +29,7 @@ struct ArchiveYear<'a> {
 struct HomeTemplate<'a, 'site> {
     page: PageContext<'a, 'site>,
     posts: Vec<PostLink<'a>>,
+    has_more: bool,
 }
 
 #[derive(Template)]
@@ -40,15 +43,16 @@ struct ArchiveTemplate<'a, 'site> {
 #[template(path = "posts.html")]
 struct PostsTemplate<'a, 'site> {
     page: PageContext<'a, 'site>,
-    categories: Vec<CategoryLink<'a>>,
+    category_rows: Vec<CategoryRow<'a>>,
     posts: Vec<PostLink<'a>>,
 }
 
 impl<'site> Site<'site> {
-    pub fn home<'a>(&'a self, posts: &'a [RenderedPost]) -> String {
+    pub fn home(&self, posts: &[RenderedPost]) -> String {
         HomeTemplate {
             page: self.page("", &self.metadata.title),
-            posts: self.post_links(posts.iter().take(3), 0),
+            posts: self.post_links(posts.iter().take(HOME_POST_LIMIT), 0),
+            has_more: posts.len() > HOME_POST_LIMIT,
         }
         .render()
         .unwrap()
@@ -73,7 +77,7 @@ impl<'site> Site<'site> {
         }
 
         ArchiveTemplate {
-            page: self.page("archive.html", "Archive"),
+            page: self.page("archive.html", self.label("Archive", "归档")),
             years,
         }
         .render()
@@ -81,21 +85,9 @@ impl<'site> Site<'site> {
     }
 
     pub fn posts<'a>(&'a self, categories: &'a [Category], posts: &'a [RenderedPost]) -> String {
-        let categories = categories
-            .iter()
-            .map(|category| {
-                let current = category.path.last().unwrap();
-
-                CategoryLink {
-                    href: self.href(&current.url),
-                    label: &current.label,
-                }
-            })
-            .collect();
-
         PostsTemplate {
-            page: self.page("posts.html", "Posts"),
-            categories,
+            page: self.page("posts.html", self.label("Posts", "文章")),
+            category_rows: self.category_rows(categories, &[], posts.len()),
             posts: self.post_links(posts, 0),
         }
         .render()
@@ -120,9 +112,9 @@ impl<'site> Site<'site> {
                     .map(|description| description.text.as_str())
                     .filter(|text| !text.is_empty()),
                 categories: self.category_links(&post.path.categories[category_depth..]),
-                draft: post.article.draft,
                 pinned: post.pinned,
                 repost: post.repost.is_some(),
+                draft: post.article.draft,
             })
             .collect()
     }

@@ -90,8 +90,8 @@ mod tests {
 
         assert!(html.starts_with("<span class=\"code-line\">"));
         assert!(html.ends_with("</span>"));
-        assert!(html.contains("color:light-dark("));
-        assert!(html.contains("font-style:italic;"));
+        assert!(html.contains("<span class=\"tok-kwd\">let</span>"));
+        assert!(html.contains("<span class=\"tok-cmnt\">// check</span>"));
         assert!(html.contains("&lt;"));
         assert!(!html.contains("< b"));
     }
@@ -122,7 +122,7 @@ mod tests {
         assert!(html.contains("<span class=\"code-line diff diff-add\">"));
         assert!(html.contains("<span class=\"code-line diff diff-header\">"));
         assert!(html.contains("<span class=\"code-line diff\">"));
-        assert!(html.contains("color:light-dark("));
+        assert!(html.contains("<span class=\"tok-kwd\">const</span>"));
         assert!(!html.contains(">-const"));
         assert!(!html.contains(">+const"));
     }

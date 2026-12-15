@@ -1,28 +1,38 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<section class="listing-page">
-  <h1>Archive</h1>
-  {% if !years.is_empty() %}
-    <div class="archive-years">
-      {% for year in years %}
-        <section class="archive-year">
-          <h2>{{ year.year }}</h2>
-          <ol class="post-list">
-            {% for post in year.posts %}
-              <li>
-                <time datetime="{{ post.published }}">{{ post.published_date }}</time>
-                <div class="post-entry">
-                  <div class="post-title"><a href="{{ post.href }}">{{ post.title|safe }}</a>{% if post.pinned %}<span class="pinned-badge">Pinned</span>{% endif %}{% if post.repost %}<span class="repost-badge">Repost</span>{% endif %}{% if post.draft %}<span class="draft-badge">Draft</span>{% endif %}</div>
-                </div>
-              </li>
-            {% endfor %}
-          </ol>
-        </section>
-      {% endfor %}
-    </div>
+<div class="site-col">
+  <header class="page-head">
+    <h1 class="page-h1">{{ page.site.label("Archive", "归档") }}</h1>
+    {% if years.len() > 1 %}
+      <nav class="year-nav" aria-label="{{ page.site.label("Years", "年份") }}">
+        {% for year in years %}<a href="#{{ year.year }}">{{ year.year }}</a>{% endfor %}
+      </nav>
+    {% endif %}
+  </header>
+
+  {% for year in years %}
+    <section class="arch-year-block" id="{{ year.year }}">
+      <h2 class="arch-year-title">{{ year.year }}</h2>
+      <ol class="arch-list">
+        {% for post in year.posts %}
+          <li class="arch-row">
+            <a class="arch-title" href="{{ post.href }}">{{ post.title|safe }}</a>
+            <span class="arch-right">
+              {%- if post.pinned %}<span class="post-flag is-pin">{{ page.site.label("Pinned", "置顶") }}</span>{% endif %}
+              {%- if post.repost %}<span class="post-flag">{{ page.site.label("Repost", "转载") }}</span>{% endif %}
+              {%- if post.draft %}<span class="post-flag">{{ page.site.label("Draft", "草稿") }}</span>{% endif %}
+              {%- if !post.categories.is_empty() -%}
+                <span class="cat-crumbs-inline">{% for category in post.categories %}{% if !loop.first %}<span class="cat-sep" aria-hidden="true">/</span>{% endif %}<a href="{{ category.href }}">{{ category.label }}</a>{% endfor %}</span>
+              {%- endif -%}
+              <time class="archive-date" datetime="{{ post.published }}">{{ "{:02}-{:02}"|format(u8::from(post.published_date.month()), post.published_date.day()) }}</time>
+            </span>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
   {% else %}
-    <p class="empty-state">No posts yet.</p>
-  {% endif %}
-</section>
+    <p class="empty-state">{{ page.site.label("No posts yet.", "暂时没有文章。") }}</p>
+  {% endfor %}
+</div>
 {% endblock %}

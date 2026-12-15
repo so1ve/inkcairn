@@ -1,8 +1,12 @@
 # About
 
-I write about programming languages, durable tools, and software that respects
-the person using it. This site is where I work through those subjects in public,
-usually one small observation at a time.
+I’m Lin. When I get stuck on a bug, I walk down to the water and try to
+explain it to the gulls. They have yet to suggest a fix.
 
-Expect notes on Rust, text systems, command-line programs, and the occasional
-lesson borrowed from books or everyday work.
+I keep this blog for the things I’d otherwise forget. Last summer I
+spent an afternoon trying to explain borrowing in Rust without using
+an ampersand. I got as far as [three paragraphs](posts/Programming%20Languages/Rust/borrowing-notes.html).
+
+I use [Inkcairn](https://github.com/so1ve/inkcairn) so I can keep
+writing in a folder of plain text files. There’s a little more about how
+the site works in the [colophon](colophon.html).

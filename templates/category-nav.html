@@ -1,0 +1,11 @@
+{% if !category_rows.is_empty() %}
+  <nav class="cat-nav" aria-label="{{ page.site.label("Categories", "分类") }}">
+    {% for row in category_rows %}
+      <div class="cat-row{% if row.is_sub %} cat-row-sub{% endif %}">
+        {% for item in row.items %}
+          <a class="cat-btn" href="{{ item.href }}"{% if let Some(current) = item.current %} aria-current="{{ current }}"{% endif %}>{{ item.label }}<span>{{ item.post_count }}</span></a>
+        {% endfor %}
+      </div>
+    {% endfor %}
+  </nav>
+{% endif %}

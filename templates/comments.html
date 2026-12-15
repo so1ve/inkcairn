@@ -1,7 +1,7 @@
 <link rel="stylesheet" href="{{ page.site.root_url }}/comments.css">
 <section class="comments" id="comments">
   <header class="comments-header">
-    <h2>Comments{% if let Some(discussion) = comments.discussion %} <span>{{ discussion.count }}</span>{% endif %}</h2>
+    <h2>{{ page.site.label("Comments", "评论") }}{% if let Some(discussion) = comments.discussion %}{% if discussion.count > 0 %} <span>{{ discussion.count }}</span>{% endif %}{% endif %}</h2>
     <button
       class="comments-toggle"
       type="button"
@@ -12,22 +12,22 @@
       data-category-id="{{ comments.giscus.category_id }}"
       data-term="{{ comments.term }}"
       data-lang="{{ page.site.metadata.language }}"
-    >Use Giscus</button>
+    >{{ page.site.label("Load Giscus", "加载 Giscus") }}</button>
   </header>
   <div class="comments-static">
     {% if let Some(discussion) = comments.discussion %}
       {% if discussion.comments.is_empty() %}
-        <p class="comments-empty">No comments yet.</p>
+        <p class="comments-empty">{{ page.site.label("No comments yet.", "暂无评论。") }}</p>
       {% else %}
         <ol class="comment-list">
           {% for comment in discussion.comments %}
             <li class="comment" id="comment-{{ comment.id }}">
-              {% if let Some(avatar) = comment.avatar %}<img class="comment-avatar" src="{{ avatar }}" alt="" width="32" height="32" loading="lazy">{% endif %}
+              {% if let Some(avatar) = comment.avatar %}<img class="comment-avatar" src="{{ avatar }}" alt="" width="36" height="36" loading="lazy">{% endif %}
               <div class="comment-main">
                 <header class="comment-meta">
                   {% if let Some(author_url) = comment.author_url %}<a class="comment-author" href="{{ author_url }}" rel="external nofollow">{{ comment.author }}</a>{% else %}<span class="comment-author">{{ comment.author }}</span>{% endif %}
-                  <a href="{{ comment.url }}" rel="external nofollow"><time datetime="{{ comment.created }}">{{ comment.created_date }}</time></a>
-                  {% if comment.edited %}<span>edited</span>{% endif %}
+                  <a href="{{ comment.url }}" rel="external nofollow"><time class="post-date" datetime="{{ comment.created }}">{{ comment.created_date }}</time></a>
+                  {% if comment.edited %}<span>{{ page.site.label("edited", "已编辑") }}</span>{% endif %}
                 </header>
                 <div class="comment-body markdown-body">{{ comment.html|safe }}</div>
               </div>
@@ -35,12 +35,12 @@
                 <ol class="comment-replies">
                   {% for reply in comment.replies %}
                     <li class="comment" id="comment-{{ reply.id }}">
-                      {% if let Some(avatar) = reply.avatar %}<img class="comment-avatar" src="{{ avatar }}" alt="" width="32" height="32" loading="lazy">{% endif %}
+                      {% if let Some(avatar) = reply.avatar %}<img class="comment-avatar" src="{{ avatar }}" alt="" width="36" height="36" loading="lazy">{% endif %}
                       <div class="comment-main">
                         <header class="comment-meta">
                           {% if let Some(author_url) = reply.author_url %}<a class="comment-author" href="{{ author_url }}" rel="external nofollow">{{ reply.author }}</a>{% else %}<span class="comment-author">{{ reply.author }}</span>{% endif %}
-                          <a href="{{ reply.url }}" rel="external nofollow"><time datetime="{{ reply.created }}">{{ reply.created_date }}</time></a>
-                          {% if reply.edited %}<span>edited</span>{% endif %}
+                          <a href="{{ reply.url }}" rel="external nofollow"><time class="post-date" datetime="{{ reply.created }}">{{ reply.created_date }}</time></a>
+                          {% if reply.edited %}<span>{{ page.site.label("edited", "已编辑") }}</span>{% endif %}
                         </header>
                         <div class="comment-body markdown-body">{{ reply.html|safe }}</div>
                       </div>
@@ -53,9 +53,9 @@
         </ol>
       {% endif %}
     {% else if comments.snapshot_available %}
-      <p class="comments-empty">No comments yet.</p>
+      <p class="comments-empty">{{ page.site.label("No comments yet.", "暂无评论。") }}</p>
     {% else %}
-      <p class="comments-empty"><code>GITHUB_TOKEN</code> was not set when the site was built.</p>
+      <p class="comments-empty">{% if page.site.is_chinese() %}构建站点时未设置 <code>GITHUB_TOKEN</code>，无法加载静态评论快照。{% else %}<code>GITHUB_TOKEN</code> was not set when the site was built.{% endif %}</p>
     {% endif %}
   </div>
   <div class="giscus"></div>

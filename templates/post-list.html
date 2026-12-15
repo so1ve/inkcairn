@@ -1,13 +1,23 @@
 <ol class="post-list">
   {% for post in posts %}
-    <li>
-      <time datetime="{{ post.published }}">{{ post.published_date }}</time>
-      <div class="post-entry">
-        <div class="post-title"><a href="{{ post.href }}">{{ post.title|safe }}</a>{% if post.pinned %}<span class="pinned-badge">Pinned</span>{% endif %}{% if post.repost %}<span class="repost-badge">Repost</span>{% endif %}{% if post.draft %}<span class="draft-badge">Draft</span>{% endif %}</div>
-        {% let categories = post.categories %}
-        {% include "category-breadcrumbs.html" %}
-        {% if let Some(description) = post.description %}<p class="post-description">{{ description }}</p>{% endif %}
+    <li class="post-entry">
+      <div class="post-entry-top">
+        <h2 class="post-title"><a href="{{ post.href }}">{{ post.title|safe }}</a></h2>
+        <time class="post-date" datetime="{{ post.published }}">{{ post.published_date }}</time>
       </div>
+      {% if let Some(description) = post.description %}
+        <p class="post-excerpt">{{ description }}</p>
+      {% endif %}
+      {% if !post.categories.is_empty() || post.pinned || post.repost || post.draft %}
+        <div class="post-meta">
+          {% if !post.categories.is_empty() %}
+            <span class="cat-crumbs-inline">{% for category in post.categories %}{% if !loop.first %}<span class="cat-sep" aria-hidden="true">/</span>{% endif %}<a href="{{ category.href }}">{{ category.label }}</a>{% endfor %}</span>
+          {% endif %}
+          {% if post.pinned %}<span class="post-flag is-pin">{{ page.site.label("Pinned", "置顶") }}</span>{% endif %}
+          {% if post.repost %}<span class="post-flag">{{ page.site.label("Repost", "转载") }}</span>{% endif %}
+          {% if post.draft %}<span class="post-flag">{{ page.site.label("Draft", "草稿") }}</span>{% endif %}
+        </div>
+      {% endif %}
     </li>
   {% endfor %}
 </ol>

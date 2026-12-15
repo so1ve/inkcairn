@@ -1,16 +1,31 @@
 {% extends "layout.html" %}
 
 {% block content %}
-{% if let Some(home) = page.site.snippets.home %}<section class="home-content markdown-body">{{ home|safe }}</section>{% endif %}
-<section class="post-section">
-  <header class="post-section-header">
-    <h2>Recent Posts</h2>
-    <a href="{{ page.site.root_url }}/posts.html">All posts <span aria-hidden="true">→</span></a>
-  </header>
+<div class="site-col">
+  {% if page.site.metadata.avatar.is_some() || !page.site.metadata.introduction.is_empty() %}
+    <section class="home-prelude{% if page.site.metadata.avatar.is_some() %} has-portrait{% endif %}">
+      {% if let Some(avatar) = page.site.metadata.avatar %}
+        <img class="home-portrait" src="{{ page.site.root_url }}/{{ avatar }}" alt="" width="56" height="56">
+      {% endif %}
+      {% if !page.site.metadata.introduction.is_empty() %}
+        <div class="home-tagline markdown-body">{{ page.site.metadata.introduction|safe }}</div>
+      {% endif %}
+    </section>
+  {% endif %}
+
   {% if !posts.is_empty() %}
     {% include "post-list.html" %}
+    {% if has_more %}
+      <div class="home-more-wrap">
+        <a class="home-more" href="{{ page.site.root_url }}/posts.html">{{ page.site.label("All posts", "浏览全部文章") }} <span aria-hidden="true">→</span></a>
+      </div>
+    {% endif %}
   {% else %}
-    <p class="empty-state">No posts yet.</p>
+    <p class="empty-state">{{ page.site.label("No posts yet.", "暂时没有文章。") }}</p>
   {% endif %}
-</section>
+
+  {% if let Some(home) = page.site.snippets.home %}
+    <section class="home-snippet markdown-body">{{ home|safe }}</section>
+  {% endif %}
+</div>
 {% endblock %}

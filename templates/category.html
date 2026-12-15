@@ -1,15 +1,15 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<section class="listing-page">
-  {% include "category-heading.html" %}
-  {% if !categories.is_empty() %}
-    {% let category_section_title = "Subcategories" %}
-    {% include "category-list-section.html" %}
-  {% endif %}
+<div class="site-col">
+  <header class="page-head">
+    <h1 class="page-h1">{{ page.site.label("Posts", "文章") }}</h1>
+  </header>
+  {% include "category-nav.html" %}
   {% if !posts.is_empty() %}
-    {% let post_section_title = "Posts" %}
-    {% include "post-list-section.html" %}
+    {% include "post-list.html" %}
+  {% else %}
+    <p class="empty-state">{{ page.site.label("No posts in this category.", "这个分类下暂时没有文章。") }}</p>
   {% endif %}
-</section>
+</div>
 {% endblock %}

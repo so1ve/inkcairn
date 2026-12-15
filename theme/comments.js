@@ -1,3 +1,5 @@
+(() => {
+const chinese = document.documentElement.matches(":lang(zh)");
 const comments = document.querySelector(".comments");
 const container = comments.querySelector(".giscus");
 const button = comments.querySelector(".comments-toggle");
@@ -47,7 +49,7 @@ function openGiscus() {
   script.onerror = showStaticComments;
 
   comments.classList.add("comments-live");
-  button.textContent = "View static comments";
+  button.textContent = chinese ? "查看静态评论" : "Static comments";
   button.setAttribute("aria-pressed", "true");
   container.append(script);
 }
@@ -55,9 +57,10 @@ function openGiscus() {
 function showStaticComments() {
   comments.classList.remove("comments-live");
   container.replaceChildren();
-  button.textContent = "Use Giscus";
+  button.textContent = chinese ? "加载 Giscus" : "Load Giscus";
   button.setAttribute("aria-pressed", "false");
   try {
     localStorage.removeItem(storageKey);
   } catch {}
 }
+})();

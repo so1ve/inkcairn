@@ -9,6 +9,29 @@ pub struct Category {
     pub children: Vec<Self>,
 }
 
+impl Category {
+    /// Counts posts in this category and all of its subcategories.
+    pub fn post_count(&self) -> usize {
+        self.posts.len() + self.children.iter().map(Self::post_count).sum::<usize>()
+    }
+
+    /// Returns all post indices in this category and its subcategories,
+    /// preserving their original listing order.
+    pub fn all_post_indices(&self) -> Vec<usize> {
+        fn collect_indices(category: &Category, indices: &mut Vec<usize>) {
+            indices.extend_from_slice(&category.posts);
+            for child in &category.children {
+                collect_indices(child, indices);
+            }
+        }
+
+        let mut indices = Vec::with_capacity(self.post_count());
+        collect_indices(self, &mut indices);
+        indices.sort_unstable();
+        indices
+    }
+}
+
 struct Node {
     path: CategoryPath,
     posts: Vec<usize>,

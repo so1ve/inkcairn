@@ -1,40 +1,76 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<article class="article">
-  <header class="article-header">
-    {% include "category-breadcrumbs.html" %}
-    <h1>{{ article.title.html|safe }}</h1>
-    <div class="article-meta">
-      <time datetime="{{ published }}">{{ published_label }}</time>
-      {% if article.updated != article.published %}<span class="article-updated">Updated <time datetime="{{ updated }}">{{ updated_label }}</time></span>{% endif %}
-      {% if pinned %}<span class="pinned-badge">Pinned</span>{% endif %}
-      {% if repost.is_some() %}<span class="repost-badge">Repost</span>{% endif %}
-      {% if article.draft %}<span class="draft-badge">Draft</span>{% endif %}
-    </div>
-    {% if let Some(description) = description %}
-      <div class="article-description markdown-body">{{ description|safe }}</div>
-    {% endif %}
-    {% if let Some(repost) = repost %}
-      {% include "repost-notice.html" %}
-    {% endif %}
-  </header>
-  <div class="article-content">
-    {% if !article.outline.is_empty() %}
-      <aside class="article-outline" aria-label="On this page">
-        <p class="outline-title">On this page</p>
-        <ol>
-          {% for heading in article.outline %}<li class="outline-level-{{ heading.level }}"><a href="#{{ heading.id }}">{{ heading.title }}</a></li>{% endfor %}
+<div class="article-wrap">
+  {% if article.outline.len() > 1 %}
+    <aside class="toc-margin" aria-label="{{ page.site.label("Contents", "目录") }}">
+      <nav class="toc-sticky">
+        <ol class="toc-list">
+          {% for heading in article.outline %}
+            <li class="toc-l{{ heading.level }}"><a href="#{{ heading.id }}">{{ heading.title }}</a></li>
+          {% endfor %}
         </ol>
-      </aside>
+      </nav>
+    </aside>
+  {% endif %}
+
+  <article class="article{% if !is_post %} standalone{% endif %}">
+    {% let has_body = !article.html.trim().is_empty() %}
+    <header class="article-header">
+      {% if is_post %}
+        <div class="article-meta">
+          <time class="post-date" datetime="{{ published }}" title="{{ published_label }}">{{ &published[..10] }}</time>
+          {% include "category-breadcrumbs.html" %}
+          {% if &updated[..10] != &published[..10] %}
+            <span class="article-updated">{{ page.site.label("Updated", "更新于") }} <time class="post-date" datetime="{{ updated }}" title="{{ updated_label }}">{{ &updated[..10] }}</time></span>
+          {% endif %}
+          {% if pinned %}<span class="post-flag is-pin">{{ page.site.label("Pinned", "置顶") }}</span>{% endif %}
+          {% if repost.is_some() %}<span class="post-flag">{{ page.site.label("Repost", "转载") }}</span>{% endif %}
+          {% if article.draft %}<span class="post-flag">{{ page.site.label("Draft", "草稿") }}</span>{% endif %}
+          {% if let Some(comments) = comments %}
+            <a class="article-comments-link" href="#comments">{{ page.site.label("Comments", "评论") }}{% if let Some(discussion) = comments.discussion %}{% if discussion.count > 0 %} {{ discussion.count }}{% endif %}{% endif %}</a>
+          {% endif %}
+        </div>
+        <h1 class="article-h1">{{ article.title.html|safe }}</h1>
+        {% if has_body %}
+          {% if let Some(description) = description %}
+            <div class="article-lead markdown-body">{{ description|safe }}</div>
+          {% endif %}
+        {% endif %}
+        {% if let Some(repost) = repost %}
+          {% let site = page.site %}
+          {% include "repost-notice.html" %}
+        {% endif %}
+        <div class="article-ornament" aria-hidden="true"></div>
+      {% else %}
+        <h1 class="page-h1">{{ article.title.html|safe }}</h1>
+      {% endif %}
+    </header>
+
+    {% if article.outline.len() > 1 %}
+      <details class="toc-inline">
+        <summary>{{ page.site.label("Contents", "目录") }}<span class="toc-inline-chevron" aria-hidden="true">▾</span></summary>
+        <ol>
+          {% for heading in article.outline %}
+            <li class="toc-l{{ heading.level }}"><a href="#{{ heading.id }}">{{ heading.title }}</a></li>
+          {% endfor %}
+        </ol>
+      </details>
     {% endif %}
-    <div class="article-main">
-      <div class="markdown-body">{{ article.html|safe }}</div>
-      {% if let Some(after_content) = after_content %}<div class="after-content">{{ after_content|safe }}</div>{% endif %}
-    </div>
-  </div>
-</article>
-{% if let Some(comments) = comments %}
-  {% include "comments.html" %}
-{% endif %}
+
+    {% if has_body %}
+      <div class="article-body markdown-body">{{ article.html|safe }}</div>
+    {% else if let Some(description) = description %}
+      <div class="article-body markdown-body">{{ description|safe }}</div>
+    {% endif %}
+
+    {% if let Some(after_content) = after_content %}
+      <div class="after-content markdown-body">{{ after_content|safe }}</div>
+    {% endif %}
+  </article>
+
+  {% if let Some(comments) = comments %}
+    {% include "comments.html" %}
+  {% endif %}
+</div>
 {% endblock %}

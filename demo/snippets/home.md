@@ -1,11 +1,5 @@
-# Inkcairn Demo
+## On my desk
 
-Inkcairn turns a directory of durable Markdown files into a compact static
-blog. This is a notebook about programming languages, small tools, and the
-details that make software easier to understand.
-
-## Projects
-
-- **Inkcairn** — a small generator for blogs that should remain ordinary files.
-- **Borrowed Time** — notes on ownership, lifetimes, and resource-aware software
-  design.
+I’ve been collecting examples of how Rust borrows things for a little
+series called *Borrowed Time*. The [first note](posts/Programming%20Languages/Rust/borrowing-notes.html)
+started with a question about who gets to change a value.
