@@ -1004,9 +1004,9 @@ dependencies = [
 
 [[package]]
 name = "limn-hl"
-version = "0.9.0"
+version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e034759043399699ccb373680626982bf34dd1132c6a25602a3ba36018cc6b5"
+checksum = "8d00fb2e9592112058c2107843cdf3e17efc9920c85a23d0d6a17ed09ed8fae6"
 
 [[package]]
 name = "linux-raw-sys"
